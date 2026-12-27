@@ -1,47 +1,810 @@
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mr. Pickles 5X Reward Club</title>
+    <title>Mr. Pickles — Home, Products & Cart</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: sans-serif; background: #f4f6f8; color: #333; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; overflow-x: hidden; }
-        #bg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
-        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 90%; z-index: 1; }
-        h1 { color: #0f5132; margin-bottom: 10px; }
-        p { margin-bottom: 20px; color: #555; line-height: 1.5; }
-        .btn { display: inline-block; background-color: #25d366; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; }
-        .btn:hover { background-color: #1ebe5d; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #0b1611;
+            color: #f4f7f5;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fixed 3D background canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Navigation Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 16px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(11, 22, 17, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(74, 222, 128, 0.15);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            color: #4ade80;
+            cursor: pointer;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: #d1e2d8;
+            border: 1px solid transparent;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            color: #ffffff;
+            background: rgba(74, 222, 128, 0.12);
+        }
+
+        .nav-btn.active {
+            background: rgba(74, 222, 128, 0.2);
+            border-color: rgba(74, 222, 128, 0.45);
+            color: #4ade80;
+        }
+
+        .cart-badge {
+            background: #25d366;
+            color: #072112;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            margin-left: 4px;
+        }
+
+        /* Page containers */
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding-top: 84px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Glass card utility */
+        .card {
+            background: rgba(15, 34, 24, 0.76);
+            border: 1px solid rgba(74, 222, 128, 0.25);
+            border-radius: 20px;
+            padding: 36px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Home Page Sections */
+        .hero-section {
+            min-height: calc(100vh - 84px);
+            padding: 60px 6%;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero-section.center { justify-content: center; text-align: center; }
+        .hero-section.left { justify-content: flex-start; }
+        .hero-section.right { justify-content: flex-end; }
+
+        .hero-card {
+            max-width: 620px;
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 5vw, 3.6rem);
+            line-height: 1.1;
+            margin-bottom: 16px;
+            color: #ffffff;
+        }
+
+        h1 span, h2 span {
+            color: #4ade80;
+        }
+
+        h2 {
+            font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        p {
+            color: #d1e2d8;
+            font-size: 1.02rem;
+            margin-bottom: 20px;
+        }
+
+        .features {
+            list-style: none;
+            margin-bottom: 22px;
+        }
+
+        .features li {
+            position: relative;
+            padding-left: 24px;
+            margin-bottom: 10px;
+            color: #e8f5ee;
+        }
+
+        .features li::before {
+            content: "✔";
+            position: absolute;
+            left: 0;
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #25d366;
+            color: #072112;
+            padding: 13px 26px;
+            border-radius: 999px;
+            border: none;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.96rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #1ebe5d;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 211, 102, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #4ade80;
+            border: 1.5px solid #4ade80;
+            margin-left: 10px;
+        }
+
+        .btn-outline:hover {
+            background: rgba(74, 222, 128, 0.14);
+            box-shadow: none;
+        }
+
+        /* Products Page */
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 40px 6% 80px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .product-card {
+            background: rgba(15, 34, 24, 0.78);
+            border: 1px solid rgba(74, 222, 128, 0.22);
+            border-radius: 18px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: #4ade80;
+        }
+
+        .product-thumb {
+            height: 150px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #14532d, #052e16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.4rem;
+            margin-bottom: 16px;
+            border: 1px solid rgba(74, 222, 128, 0.18);
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .product-desc {
+            font-size: 0.92rem;
+            color: #b7cec0;
+            margin-bottom: 16px;
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #4ade80;
+        }
+
+        .weight {
+            font-size: 0.85rem;
+            color: #9bb8a8;
+            background: rgba(74, 222, 128, 0.1);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        /* Cart Page */
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(74, 222, 128, 0.15);
+            gap: 12px;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item-info h4 {
+            color: #ffffff;
+            font-size: 1.05rem;
+        }
+
+        .cart-item-info span {
+            color: #9bb8a8;
+            font-size: 0.88rem;
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid rgba(74, 222, 128, 0.45);
+            background: rgba(74, 222, 128, 0.12);
+            color: #4ade80;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .qty-btn:hover {
+            background: #4ade80;
+            color: #072112;
+        }
+
+        .remove-btn {
+            background: transparent;
+            border: none;
+            color: #f87171;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            color: #d1e2d8;
+        }
+
+        .summary-row.total {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffffff;
+            border-top: 1px solid rgba(74, 222, 128, 0.25);
+            padding-top: 14px;
+            margin-top: 14px;
+        }
+
+        .reward-box {
+            background: rgba(37, 211, 102, 0.12);
+            border: 1px solid rgba(37, 211, 102, 0.35);
+            padding: 12px;
+            border-radius: 12px;
+            margin: 16px 0;
+            color: #86efac;
+            font-size: 0.92rem;
+            text-align: center;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        /* Toast notification */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #25d366;
+            color: #072112;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 200;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        footer {
+            text-align: center;
+            padding: 28px 6%;
+            color: #8ba897;
+            font-size: 0.88rem;
+            background: rgba(11, 22, 17, 0.85);
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (max-width: 768px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+            .hero-section.left, .hero-section.right {
+                justify-content: center;
+            }
+            .btn-outline {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+            .nav-btn {
+                padding: 6px 11px;
+                font-size: 0.84rem;
+            }
+        }
     </style>
 </head>
 <body>
-    <canvas id="bg-canvas"></canvas>
-    <div class="container">
-        <h1>Mr. Pickles 5X Reward Club</h1>
-        <p>మా లాయల్టీ ప్రోగ్రామ్‌లో చేరండి మరియు ప్రతి కొనుగోలుపై 5X రివార్డులను పొందండి.</p>
-        <a href="https://wa.me/919542366121" class="btn">Join via WhatsApp</a>
-    </div>
 
-    <!-- Three.js r128 CDN -->
+    <!-- Fixed 3D Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="logo" onclick="showPage('home')">Mr. Pickles</div>
+        <nav>
+            <button class="nav-btn active" data-page="home" onclick="showPage('home')">Home</button>
+            <button class="nav-btn" data-page="products" onclick="showPage('products')">Products</button>
+            <button class="nav-btn" data-page="cart" onclick="showPage('cart')">
+                Cart <span class="cart-badge" id="cart-count">0</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- ================= HOME PAGE ================= -->
+    <main id="page-home" class="page active">
+        <section class="hero-section center">
+            <div class="card hero-card">
+                <h1>Mr. Pickles <span>5X Reward Club</span></h1>
+                <p>Authentic homemade pickles crafted in small batches with sun-dried spices and cold-pressed oils. Earn <strong>5X rewards</strong> on every single jar.</p>
+                <button class="btn" onclick="showPage('products')">Shop Pickles</button>
+                <a href="https://wa.me/919542366121" class="btn btn-outline" target="_blank" rel="noopener">Join via WhatsApp</a>
+            </div>
+        </section>
+
+        <section class="hero-section left">
+            <div class="card hero-card">
+                <h2>How <span>5X Rewards</span> Work</h2>
+                <p>Every order automatically adds reward points to your club account so you unlock free jars faster.</p>
+                <ul class="features">
+                    <li>Instant membership on WhatsApp — zero app download needed.</li>
+                    <li>Earn 5X reward points on every ₹1 spent.</li>
+                    <li>Redeem points for combo packs, discounts, and festive gifts.</li>
+                </ul>
+                <button class="btn" onclick="showPage('products')">Explore Menu</button>
+            </div>
+        </section>
+
+        <section class="hero-section right">
+            <div class="card hero-card">
+                <h2>Fresh, Traditional & <span>Preservative-Free</span></h2>
+                <p>Handpicked ingredients, slow-cured in traditional style, and delivered fresh to your doorstep.</p>
+                <a href="https://wa.me/919542366121" class="btn" target="_blank" rel="noopener">Order Directly on WhatsApp</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= PRODUCTS PAGE ================= -->
+    <main id="page-products" class="page">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Homemade <span>Pickles</span></h2>
+                <p>Select your favorites and add them to your cart to earn 5X reward points.</p>
+            </div>
+            <div class="products-grid" id="products-grid"></div>
+        </div>
+    </main>
+
+    <!-- ================= CART PAGE ================= -->
+    <main id="page-cart" class="page">
+        <div class="container">
+            <div class="section-header">
+                <h2>Your <span>Shopping Cart</span></h2>
+                <p>Review your order and checkout instantly via WhatsApp.</p>
+            </div>
+            <div id="cart-content"></div>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 Mr. Pickles — 5X Reward Club. All rights reserved.
+    </footer>
+
+    <div id="toast">Added to cart!</div>
+
+    <!-- Three.js CDN for 3D Scroll Animation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
+        /* ---------------- PRODUCT DATA ---------------- */
+        const products = [
+            {
+                id: 1,
+                name: "Avakaya Mango Pickle",
+                desc: "Classic Andhra raw mango pickle with freshly ground mustard & cold-pressed sesame oil.",
+                price: 299,
+                weight: "500g",
+                emoji: "🥭"
+            },
+            {
+                id: 2,
+                name: "Gongura Red Chilli Pickle",
+                desc: "Tangy sorrel leaves slow-cooked with roasted red chillies, garlic, and aromatic spices.",
+                price: 320,
+                weight: "500g",
+                emoji: "🌿"
+            },
+            {
+                id: 3,
+                name: "Spicy Garlic Pickle",
+                desc: "Whole peeled garlic cloves marinated in fiery homemade masala and tamarind extract.",
+                price: 279,
+                weight: "400g",
+                emoji: "🧄"
+            },
+            {
+                id: 4,
+                name: "Sun-Dried Tomato Pickle",
+                desc: "Rich, savory farm tomatoes cooked with fenugreek, curry leaves, and traditional spices.",
+                price: 259,
+                weight: "500g",
+                emoji: "🍅"
+            },
+            {
+                id: 5,
+                name: "Tangy Lemon Pickle",
+                desc: "Naturally aged juicy lemons seasoned with turmeric, chilli powder, and rock salt.",
+                price: 229,
+                weight: "400g",
+                emoji: "🍋"
+            },
+            {
+                id: 6,
+                name: "5X Family Combo Pack",
+                desc: "Best-seller bundle: Mango (250g) + Gongura (250g) + Garlic (250g) at a club discount.",
+                price: 549,
+                weight: "750g",
+                emoji: "🎁"
+            }
+        ];
+
+        /* ---------------- CART STATE ---------------- */
+        let cart = JSON.parse(localStorage.getItem('mr_pickles_cart') || '[]');
+
+        function saveCart() {
+            localStorage.setItem('mr_pickles_cart', JSON.stringify(cart));
+            updateCartBadge();
+        }
+
+        function updateCartBadge() {
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        /* ---------------- NAVIGATION ---------------- */
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + pageName).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.page === pageName);
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (pageName === 'cart') {
+                renderCart();
+            }
+        }
+
+        /* ---------------- RENDER PRODUCTS ---------------- */
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = products.map(p => `
+                <div class="product-card">
+                    <div>
+                        <div class="product-thumb">${p.emoji}</div>
+                        <div class="product-title">${p.name}</div>
+                        <p class="product-desc">${p.desc}</p>
+                    </div>
+                    <div>
+                        <div class="product-meta">
+                            <span class="price">₹${p.price}</span>
+                            <span class="weight">${p.weight}</span>
+                        </div>
+                        <button class="btn" style="width:100%;" onclick="addToCart(${p.id})">Add to Cart</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            saveCart();
+            showToast(`${product.name} added to cart!`);
+        }
+
+        function changeQty(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+            saveCart();
+            renderCart();
+        }
+
+        function removeItem(productId) {
+            cart = cart.filter(i => i.id !== productId);
+            saveCart();
+            renderCart();
+        }
+
+        /* ---------------- RENDER CART ---------------- */
+        function renderCart() {
+            const container = document.getElementById('cart-content');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="card empty-cart">
+                        <h2>Your cart is empty</h2>
+                        <p>Add some homemade pickles to start earning 5X reward points.</p>
+                        <button class="btn" onclick="showPage('products')">Browse Products</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const delivery = subtotal >= 500 ? 0 : 49;
+            const total = subtotal + delivery;
+            const rewardPoints = subtotal * 5;
+
+            const orderLines = cart.map(item => `• ${item.name} (${item.weight}) x${item.qty} = ₹${item.price * item.qty}`).join('%0A');
+            const waText = `Hi Mr. Pickles! I would like to place an order:%0A%0A${orderLines}%0A%0ASubtotal: ₹${subtotal}%0ADelivery: ${delivery === 0 ? 'FREE' : '₹' + delivery}%0ATotal: ₹${total}%0A(5X Reward Points: ${rewardPoints} pts)`;
+            const waUrl = `https://wa.me/919542366121?text=${waText}`;
+
+            container.innerHTML = `
+                <div class="cart-layout">
+                    <div class="card">
+                        ${cart.map(item => `
+                            <div class="cart-item">
+                                <div class="cart-item-info">
+                                    <h4>${item.emoji} ${item.name}</h4>
+                                    <span>₹${item.price} / ${item.weight}</span>
+                                </div>
+                                <div class="qty-controls">
+                                    <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+                                    <strong>${item.qty}</strong>
+                                    <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+                                    <button class="remove-btn" onclick="removeItem(${item.id})">Remove</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom: 16px; color: #4ade80;">Order Summary</h3>
+                        <div class="summary-row"><span>Subtotal</span><span>₹${subtotal}</span></div>
+                        <div class="summary-row"><span>Delivery</span><span>${delivery === 0 ? 'FREE' : '₹' + delivery}</span></div>
+                        <div class="summary-row total"><span>Total</span><span>₹${total}</span></div>
+                        <div class="reward-box">
+                            🎉 You will earn <strong>${rewardPoints}</strong> 5X Reward Points!
+                        </div>
+                        <a href="${waUrl}" class="btn" style="width:100%; text-align:center;" target="_blank" rel="noopener">Order via WhatsApp</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* ---------------- THREE.JS 3D SCROLL ANIMATION ---------------- */
+        const canvas = document.getElementById('bg-canvas');
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true });
+        scene.fog = new THREE.FogExp2(0x0b1611, 0.045);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 8;
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-        const geometry = new THREE.IcosahedronGeometry(1.5, 1);
-        const material = new THREE.MeshBasicMaterial({ color: 0x0f5132, wireframe: true });
-        const sphere = new THREE.Mesh(geometry, material);
-        scene.add(sphere);
+        const group = new THREE.Group();
+        scene.add(group);
 
-        camera.position.z = 5;
+        const torusGeo = new THREE.TorusKnotGeometry(1.8, 0.45, 128, 24);
+        const torusMat = new THREE.MeshStandardMaterial({
+            color: 0x22c55e,
+            wireframe: true,
+            roughness: 0.3,
+            metalness: 0.7
+        });
+        const torusKnot = new THREE.Mesh(torusGeo, torusMat);
+        group.add(torusKnot);
+
+        const coreGeo = new THREE.IcosahedronGeometry(0.95, 1);
+        const coreMat = new THREE.MeshStandardMaterial({
+            color: 0x14532d,
+            emissive: 0x052e16,
+            flatShading: true,
+            roughness: 0.4,
+            metalness: 0.8
+        });
+        const core = new THREE.Mesh(coreGeo, coreMat);
+        group.add(core);
+
+        const particleCount = 550;
+        const particlePositions = new Float32Array(particleCount * 3);
+        for (let i = 0; i < particleCount * 3; i++) {
+            particlePositions[i] = (Math.random() - 0.5) * 30;
+        }
+        const particlesGeo = new THREE.BufferGeometry();
+        particlesGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+        const particlesMat = new THREE.PointsMaterial({
+            color: 0x4ade80,
+            size: 0.06,
+            transparent: true,
+            opacity: 0.75
+        });
+        const particles = new THREE.Points(particlesGeo, particlesMat);
+        scene.add(particles);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+        const pointLight1 = new THREE.PointLight(0x4ade80, 2, 50);
+        pointLight1.position.set(5, 5, 5);
+        scene.add(pointLight1);
+        const pointLight2 = new THREE.PointLight(0x25d366, 1.5, 50);
+        pointLight2.position.set(-5, -5, 3);
+        scene.add(pointLight2);
+
+        let scrollProgress = 0;
+        let smoothScroll = 0;
+
+        function updateScroll() {
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            scrollProgress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+        }
+        window.addEventListener('scroll', updateScroll, { passive: true });
+        updateScroll();
 
         function animate() {
             requestAnimationFrame(animate);
-            sphere.rotation.x += 0.005;
-            sphere.rotation.y += 0.005;
+            smoothScroll += (scrollProgress - smoothScroll) * 0.06;
+
+            torusKnot.rotation.x = smoothScroll * Math.PI * 2 + performance.now() * 0.00025;
+            torusKnot.rotation.y = smoothScroll * Math.PI * 3 + performance.now() * 0.00035;
+            core.rotation.x = -smoothScroll * Math.PI * 2;
+            core.rotation.y = -performance.now() * 0.0005;
+
+            group.position.x = Math.sin(smoothScroll * Math.PI * 2) * 2.2;
+            group.position.y = Math.cos(smoothScroll * Math.PI * 2) * 0.6;
+            camera.position.z = 8 - smoothScroll * 2.2;
+            particles.rotation.y = smoothScroll * 1.2 + performance.now() * 0.00008;
+
             renderer.render(scene, camera);
         }
         animate();
@@ -50,7 +813,12 @@
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         });
+
+        /* ---------------- INIT ---------------- */
+        renderProducts();
+        updateCartBadge();
     </script>
 </body>
 </html>
