@@ -12,6 +12,8 @@
             --black: #111111;
             --gray: #444444;
             --border: #e6e6e6;
+            --shadow-sm: 0 10px 26px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 24px 54px rgba(0, 0, 0, 0.16);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,7 +27,7 @@
             line-height: 1.55;
         }
 
-        /* 3D Scroll-Driven Canvas Layer */
+        /* 3D Scroll-Driven Canvas (Three.js Spice Particles) */
         #bg-canvas {
             position: fixed;
             inset: 0;
@@ -33,7 +35,7 @@
             height: 100vh;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.7;
+            opacity: 0.72;
         }
 
         /* Header */
@@ -42,7 +44,8 @@
             top: 0; left: 0; width: 100%;
             background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(12px);
-            border-bottom: 2px solid var(--red);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 2.5px solid var(--red);
             padding: 12px 5%;
             display: flex;
             justify-content: space-between;
@@ -51,7 +54,7 @@
         }
 
         .brand { cursor: pointer; display: flex; flex-direction: column; }
-        .brand strong { font-size: 1.35rem; letter-spacing: 0.5px; color: var(--black); line-height: 1.1; }
+        .brand strong { font-size: 1.35rem; letter-spacing: 0.6px; color: var(--black); line-height: 1.1; }
         .brand strong span { color: var(--red); }
         .brand small { font-size: 0.72rem; color: var(--gray); font-weight: 600; }
 
@@ -79,7 +82,7 @@
         }
         .nav-btn.active .cart-badge { background: #fff; color: var(--red); }
 
-        /* Pages with Dynamic 3D Image Backgrounds */
+        /* Pages & Dynamic 3D Backgrounds */
         .page {
             display: none;
             min-height: 100vh;
@@ -95,12 +98,11 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Parallax 3D Background Image Container per Page */
         .page-bg-img {
             position: fixed;
-            inset: -4%;
-            width: 108%;
-            height: 108%;
+            inset: -5%;
+            width: 110%;
+            height: 110%;
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -112,7 +114,7 @@
         .page-overlay {
             position: fixed;
             inset: 0;
-            background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.86) 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.85) 100%);
             z-index: -1;
             pointer-events: none;
         }
@@ -124,7 +126,7 @@
 
         .container { max-width: 1180px; margin: 0 auto; padding: 36px 5% 80px; position: relative; z-index: 2; }
 
-        /* 3D Showcase Banner at top of each page */
+        /* 3D Showcase Banner & Scroll Reveal */
         .banner-3d {
             width: 100%;
             max-width: 1060px;
@@ -132,27 +134,18 @@
             border-radius: 22px;
             overflow: hidden;
             border: 2.5px solid var(--black);
-            box-shadow: 0 22px 50px rgba(0,0,0,0.16);
+            box-shadow: var(--shadow-lg);
             transform-style: preserve-3d;
-            transition: transform 0.25s ease;
+            transition: transform 0.2s ease-out;
         }
-        .banner-3d img {
-            width: 100%;
-            height: auto;
-            display: block;
-            object-fit: cover;
-        }
+        .banner-3d img { width: 100%; height: auto; display: block; object-fit: cover; }
 
-        /* Scroll Reveal Animation */
         .reveal {
             opacity: 0;
-            transform: perspective(900px) translateY(36px) rotateX(8deg);
+            transform: perspective(900px) translateY(38px) rotateX(9deg);
             transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .reveal.visible {
-            opacity: 1;
-            transform: perspective(900px) translateY(0) rotateX(0deg);
-        }
+        .reveal.visible { opacity: 1; transform: perspective(900px) translateY(0) rotateX(0deg); }
 
         /* Buttons */
         .btn {
@@ -188,11 +181,11 @@
         }
         .hero-box {
             max-width: 780px;
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.92);
             border: 2px solid var(--black);
             border-radius: 24px;
             padding: 38px 32px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow-lg);
             backdrop-filter: blur(8px);
         }
         .pill-tag {
@@ -212,7 +205,21 @@
         .hero p { font-size: 1.04rem; color: var(--gray); margin-bottom: 22px; }
         .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
-        /* 3D Pickle Making Process */
+        /* Trust Bar & 3D Pickle Making Process */
+        .trust-bar {
+            background: var(--red);
+            color: #fff;
+            padding: 18px 5%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 2;
+        }
         .making-section {
             background: rgba(17, 17, 17, 0.95);
             color: #fff;
@@ -243,21 +250,7 @@
         .making-card h3 { font-size: 1.15rem; margin-bottom: 6px; }
         .making-card p { font-size: 0.92rem; color: #bdbdbd; }
 
-        .trust-bar {
-            background: var(--red);
-            color: #fff;
-            padding: 18px 5%;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 24px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            position: relative;
-            z-index: 2;
-        }
-
+        /* Section Titles & Categories */
         .section-title { text-align: center; margin-bottom: 26px; }
         .section-title h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); color: var(--black); margin-bottom: 6px; }
         .section-title h2 span { color: var(--red); }
@@ -279,14 +272,14 @@
         /* Product Cards Grid */
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 22px; }
         .product-card {
-            background: rgba(255, 255, 255, 0.94);
+            background: rgba(255, 255, 255, 0.95);
             border: 1.5px solid var(--border);
             border-radius: 18px;
             padding: 20px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+            box-shadow: var(--shadow-sm);
             transition: transform 0.22s ease, border-color 0.22s ease;
         }
         .product-card:hover { transform: translateY(-5px); border-color: var(--red); }
@@ -323,11 +316,11 @@
         /* Cart Page */
         .cart-layout { display: grid; grid-template-columns: 1.55fr 1fr; gap: 24px; align-items: start; }
         .panel {
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.96);
             border: 1.5px solid var(--border);
             border-radius: 18px;
             padding: 24px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+            box-shadow: var(--shadow-sm);
         }
         .cart-item {
             display: flex; justify-content: space-between; align-items: center;
@@ -339,6 +332,7 @@
             width: 30px; height: 30px; border-radius: 50%;
             border: 1.5px solid var(--black); background: #fff;
             color: var(--black); font-weight: 800; cursor: pointer;
+            transition: all 0.15s ease;
         }
         .qty-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
         .remove-btn { background: none; border: none; color: var(--red); font-weight: 700; font-size: 0.82rem; cursor: pointer; margin-left: 6px; }
@@ -348,6 +342,7 @@
         .quick-add-box { margin-top: 26px; padding-top: 18px; border-top: 2px dashed #e0e0e0; }
         .quick-add-box h3 { margin-bottom: 12px; font-size: 1.05rem; }
 
+        /* Toast & Footer */
         #toast {
             position: fixed; bottom: 22px; right: 22px;
             background: var(--black); color: #fff; border-left: 4px solid var(--red);
